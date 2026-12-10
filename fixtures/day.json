@@ -1,0 +1,159 @@
+{
+  "catalog": {
+    "kitchen_skills": [
+      {
+        "code": "S-TABLE",
+        "category": "preparation",
+        "label": "工作台分区识读",
+        "requires": "none",
+        "effort": 2,
+        "classroom": "practice",
+        "valid_group": "weeknight"
+      },
+      {
+        "code": "S-DUO",
+        "category": "presentation",
+        "label": "双人展示协作",
+        "requires": "S-TABLE",
+        "effort": 4,
+        "classroom": "practice",
+        "valid_group": "weeknight"
+      }
+    ],
+    "station_blocks": [
+      {
+        "code": "K-BLOCK",
+        "kind": "prep-desk",
+        "opens": 480,
+        "closes": 800,
+        "capacity": 6,
+        "held": 1,
+        "enabled": 1,
+        "zone": "南班桌列"
+      },
+      {
+        "code": "K-PLATE",
+        "kind": "plating-desk",
+        "opens": 500,
+        "closes": 800,
+        "capacity": 3,
+        "held": 0,
+        "enabled": 1,
+        "zone": "后班展示桌"
+      }
+    ],
+    "lesson_slots": [
+      {
+        "code": "K-01",
+        "skill": "S-TABLE",
+        "station": "K-BLOCK",
+        "station_kind": "prep-desk",
+        "starts": 530,
+        "ends": 570,
+        "enrolled": 2,
+        "limit_n": 5,
+        "coach": "开放课堂南班"
+      },
+      {
+        "code": "K-02",
+        "skill": "S-DUO",
+        "station": "K-PLATE",
+        "station_kind": "plating-desk",
+        "starts": 600,
+        "ends": 640,
+        "enrolled": 1,
+        "limit_n": 3,
+        "coach": "展示合作老师"
+      }
+    ],
+    "learner_profiles": [
+      {
+        "code": "LEARN-3",
+        "done": "none",
+        "preferred": "presentation",
+        "available_from": 500,
+        "available_until": 750,
+        "effort_limit": 8,
+        "max_units": 3,
+        "allows_practice": 1
+      }
+    ],
+    "learning_paths": [
+      {
+        "code": "PATH-3",
+        "learner": "LEARN-3",
+        "goals": "S-DUO",
+        "week": "wk-50",
+        "between_minutes": 8,
+        "start_after": 500,
+        "must_finish": 730,
+        "advisor": "晚班报名组"
+      }
+    ]
+  },
+  "steps": [
+    [
+      "查看目标技能前置依赖",
+      "skill-prerequisite-closure",
+      "viewer",
+      {
+        "code": "S-DUO"
+      },
+      {
+        "dependencies": [
+          "S-TABLE"
+        ]
+      }
+    ],
+    [
+      "检查可备选的桌位和课次",
+      "lesson-resource-check",
+      "viewer",
+      {
+        "code": "K-01"
+      },
+      {
+        "remaining": 3
+      }
+    ],
+    [
+      "为提交学习目标的学员生成完整课次",
+      "recommend-kitchen-path",
+      "viewer",
+      {
+        "code": "PATH-3"
+      },
+      {
+        "status": "complete_path",
+        "missing": []
+      }
+    ],
+    [
+      "开放厨房取消前置课时桌位",
+      "revise-station-block",
+      "operator",
+      {
+        "code": "K-BLOCK",
+        "if_revision": 1,
+        "enabled": 0
+      },
+      {
+        "revision": 2
+      }
+    ],
+    [
+      "下游不再推荐无法完成的课次组合",
+      "recommend-kitchen-path",
+      "viewer",
+      {
+        "code": "PATH-3"
+      },
+      {
+        "status": "seek_advisor",
+        "missing": [
+          "S-DUO"
+        ]
+      }
+    ]
+  ]
+}
