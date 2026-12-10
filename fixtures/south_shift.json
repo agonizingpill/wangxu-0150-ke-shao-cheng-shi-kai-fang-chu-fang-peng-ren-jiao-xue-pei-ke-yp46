@@ -1,0 +1,91 @@
+{
+  "scenario": "南班六张操作桌，一张常年留给老师；32 堂五分钟短课、堂间空五分钟；每堂四人一人一桌；值班员按整段区间查可腾桌数；师傅给两个五分钟时段，够五张的才进保养单，两段都够定一段；晚到加课占一桌后原单照留时间并标注差一桌，重试不重复派工。",
+  "zone": {
+    "code": "ZONE-NANBAN",
+    "name": "南班桌列",
+    "station": "K-BLOCK",
+    "table_count": 6,
+    "teacher_reserved": 1,
+    "service_table_count": 5
+  },
+  "grid": {
+    "day_start": 480,
+    "day_start_clock": "08:00",
+    "lesson_minutes": 5,
+    "gap_minutes": 5,
+    "lesson_count": 32,
+    "students_per_lesson": 4,
+    "lesson_windows": "lesson i (1-based): [480+10*(i-1), 485+10*(i-1))",
+    "gap_windows": "gap after lesson i (1..31): [485+10*(i-1), 490+10*(i-1))"
+  },
+  "tables": [
+    {"code": "NB-T1", "reserved": 0, "role": "服务操作桌"},
+    {"code": "NB-T2", "reserved": 0, "role": "服务操作桌"},
+    {"code": "NB-T3", "reserved": 0, "role": "服务操作桌（晚到加课占用）"},
+    {"code": "NB-T4", "reserved": 0, "role": "服务操作桌"},
+    {"code": "NB-T5", "reserved": 0, "role": "服务操作桌"},
+    {"code": "NB-T6", "reserved": 1, "role": "老师专桌，常年预留"}
+  ],
+  "counts": {
+    "class_empty_service_tables": 1,
+    "gap_empty_service_tables": 5,
+    "buggy_reported_both": 5,
+    "maintenance_required_tables": 5,
+    "maintenance_minutes": 5,
+    "after_late_extra_available": 4,
+    "shortage": 1
+  },
+  "candidate_slots": [
+    {
+      "code": "NB-SLOT-EARLY",
+      "label": "师傅早来时段（第 4 堂后的堂间空档）",
+      "start": 515,
+      "end": 520,
+      "clock": "08:35-08:40",
+      "tradeoff": "早来能赶在送菜前收工，可上一堂后没时间留桌给学员补练"
+    },
+    {
+      "code": "NB-SLOT-LATE",
+      "label": "师傅晚来时段（第 29 堂后的堂间空档）",
+      "start": 765,
+      "end": 770,
+      "clock": "12:45-12:50",
+      "tradeoff": "晚来能留出补练时间，收工却会耽误晚班摆台"
+    }
+  ],
+  "selection": {
+    "rule": "only slots with whole-interval free >= 5 and exact 5-minute duration are eligible; if both eligible choose the first given",
+    "eligible_with_base_schedule": ["NB-SLOT-EARLY", "NB-SLOT-LATE"],
+    "chosen": "NB-SLOT-EARLY",
+    "master_arrival_at": 515,
+    "master_arrival_clock": "08:35"
+  },
+  "late_added_lesson": {
+    "ref": "NB-ADD-01",
+    "kind": "added-lesson",
+    "table": "NB-T3",
+    "start": 515,
+    "end": 520,
+    "note": "晚到的加课记录占了单上的一张桌"
+  },
+  "order": {
+    "code": "MO-NAN-0150",
+    "zone": "南班桌列",
+    "slot_code": "NB-SLOT-EARLY",
+    "start": 515,
+    "end": 520,
+    "required_tables": 5,
+    "master": "保养师傅",
+    "agreed_time_kept": true,
+    "after_recheck_status": "short",
+    "shortage": 1,
+    "dispatch_count_on_retry": 1,
+    "retry_duplicates_dispatch": false
+  },
+  "performance": {
+    "queries": 100,
+    "pattern": "alternating class and gap queries",
+    "min_fast": 95,
+    "limit_ms": 0.08
+  }
+}

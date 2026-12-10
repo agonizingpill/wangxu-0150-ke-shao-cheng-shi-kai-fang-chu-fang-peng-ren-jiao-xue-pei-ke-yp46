@@ -3,7 +3,14 @@ import json
 from pathlib import Path
 
 from domain.commands import OPERATIONS
-from domain import kitchen_skills, station_blocks, lesson_slots, learner_profiles, learning_paths
+from domain import (
+    kitchen_skills,
+    station_blocks,
+    lesson_slots,
+    learner_profiles,
+    learning_paths,
+    table_maintenance,
+)
 from runtime.errors import BusinessError
 
 DAY = Path(__file__).resolve().parents[1] / "fixtures" / "day.json"
@@ -29,7 +36,10 @@ def seed(conn):
         learner_profiles.register(conn, body, "admin")
     for body in catalog['learning_paths']:
         learning_paths.register(conn, body, "admin")
+    # 南班六桌与 32 堂五分钟短课的逐桌台账（故事场景，幂等）。
+    south_result = table_maintenance.seed_south(conn)
     conn.execute("INSERT INTO service_metadata(name, value) VALUES ('demo_catalog', 'ready')")
+    result['south_shift'] = south_result
     return result
 
 

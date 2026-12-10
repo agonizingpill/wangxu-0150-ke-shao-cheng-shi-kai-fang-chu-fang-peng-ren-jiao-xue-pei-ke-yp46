@@ -1,5 +1,12 @@
 """Operating permissions and route names for the service."""
-from domain import kitchen_skills, station_blocks, lesson_slots, learner_profiles, learning_paths
+from domain import (
+    kitchen_skills,
+    station_blocks,
+    lesson_slots,
+    learner_profiles,
+    learning_paths,
+    table_maintenance,
+)
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -41,6 +48,29 @@ OPERATIONS = {
     'revisions-learning-path': (learning_paths.revisions, TEAM),
     'get-learning-path': (learning_paths.current, ALL),
     'recommend-kitchen-path': (learning_paths.evaluate, ALL),
+    # 南班操作桌整段空桌查询与保养排期（wangxu-0150 故事场景）。
+    'query-table-availability': (table_maintenance.availability, ALL),
+    'table-availability': (table_maintenance.availability, ALL),
+    'south-table-availability': (table_maintenance.availability, ALL),
+    'table-free-count': (table_maintenance.availability, ALL),
+    'plan-table-maintenance': (table_maintenance.plan, ALL),
+    'table-maintenance-plan': (table_maintenance.plan, ALL),
+    'schedule-table-maintenance': (table_maintenance.plan, ALL),
+    'choose-maintenance-slot': (table_maintenance.plan, ALL),
+    'dispatch-maintenance-order': (table_maintenance.dispatch_order, TEAM),
+    'create-maintenance-order': (table_maintenance.dispatch_order, TEAM),
+    'register-maintenance-order': (table_maintenance.dispatch_order, TEAM),
+    'table-maintenance-dispatch': (table_maintenance.dispatch_order, TEAM),
+    'recheck-maintenance-order': (table_maintenance.recheck_order, TEAM),
+    'review-maintenance-order': (table_maintenance.recheck_order, TEAM),
+    'get-maintenance-order': (table_maintenance.get_order, ALL),
+    'browse-maintenance-orders': (table_maintenance.browse_orders, ALL),
+    'list-maintenance-orders': (table_maintenance.browse_orders, ALL),
+    'register-table-booking': (table_maintenance.register_booking, TEAM),
+    'record-table-booking': (table_maintenance.register_booking, TEAM),
+    'browse-table-bookings': (table_maintenance.browse_bookings, ALL),
+    'register-table-unit': (table_maintenance.register_unit, TEAM),
+    'browse-table-units': (table_maintenance.browse_units, ALL),
 }
 
 # Mutable evidence, revocations and revisions must be checked on every request.

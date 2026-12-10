@@ -17,6 +17,8 @@ def parser():
     commands = root.add_subparsers(dest="action", required=True)
     commands.add_parser("seed", help="Install demo records without resetting existing state")
     commands.add_parser("demo", help="Replay the business example in a temporary database")
+    commands.add_parser("south-demo", help="Replay the South-shift table maintenance story")
+    commands.add_parser("south-perf", help="Benchmark the 100 alternating table queries")
     commands.add_parser("api", help="Serve the authenticated HTTP API")
     commands.add_parser("gateway", help="Forward HTTP traffic to the API container")
     call = commands.add_parser("call", help="Invoke a business command on the local database")
@@ -48,6 +50,21 @@ def demo():
             return module.demo(conn)
 
 
+def south_demo():
+    """在临时库中回放南班桌位查询、保养定段、差桌回查与幂等派工全过程。"""
+    from domain import table_maintenance
+    with TemporaryDirectory(prefix="south-story-") as directory:
+        path = Path(directory) / "south.sqlite3"
+        seed(path)
+        with storage.transaction(path) as conn:
+            return table_maintenance.run_story(conn)
+
+
+def south_perf():
+    from domain import table_board
+    return table_board.run_performance_check()
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO)
@@ -60,6 +77,10 @@ def main(argv=None):
             outcome = seed(args.database)
         elif args.action == "demo":
             outcome = demo()
+        elif args.action == "south-demo":
+            outcome = south_demo()
+        elif args.action == "south-perf":
+            outcome = south_perf()
         elif args.action == "health":
             return 0 if services.healthy(args.service) else 1
         elif args.action == "monitor":
